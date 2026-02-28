@@ -1,0 +1,58 @@
+# ==========================================
+#          SHIELD SHOP - MARKET SİSTEMİ
+# ==========================================
+
+options:
+    p: &5&lShield &8»
+
+command /shop:
+    aliases: /market
+    trigger:
+        # Görseldeki gibi bir menü oluşturuyoruz (3 satırlık / 27 slotluk)
+        set {_shop} to a new chest inventory with 3 rows named "&5&lShield &8- &dMarket"
+        
+        # Eşyaları yerleştiriyoruz (Slot numaraları 0'dan başlar)
+        # 11. Slot - End Taşı
+        set slot 11 of {_shop} to end stone named "&eEnd Taşı" with lore "&8&m----------------||&7Fiyat: &6500$||&aSatın almak için tıkla!"
+        
+        # 12. Slot - Netherrack
+        set slot 12 of {_shop} to netherrack named "&cNether Taşı" with lore "&8&m----------------||&7Fiyat: &6250$||&aSatın almak için tıkla!"
+        
+        # 13. Slot - Oyuncu Kafası (Temsili)
+        set slot 13 of {_shop} to player head named "&bÖzel Kostüm" with lore "&8&m----------------||&7Fiyat: &65000$||&aSatın almak için tıkla!"
+        
+        # 14. Slot - Pişmiş Et
+        set slot 14 of {_shop} to cooked beef named "&6Pişmiş Biftek" with lore "&8&m----------------||&7Fiyat: &6100$||&aSatın almak için tıkla!"
+        
+        # 15. Slot - Ametist / Kristal
+        set slot 15 of {_shop} to amethyst shard named "&dKristal Parçası" with lore "&8&m----------------||&7Fiyat: &61500$||&aSatın almak için tıkla!"
+        
+        open {_shop} to player
+
+# --- TIKLAMA KONTROLÜ ---
+on inventory click:
+    if name of event-inventory is "&5&lShield &8- &dMarket":
+        cancel event
+        if event-item is air:
+            stop
+            
+        # Fiyat ve Eşya Kontrolleri
+        if index of event-slot is 11:
+            buyItem(player, 500, end stone, "End Taşı")
+        else if index of event-slot is 12:
+            buyItem(player, 250, netherrack, "Nether Taşı")
+        else if index of event-slot is 13:
+            buyItem(player, 5000, player head, "Özel Kostüm")
+        else if index of event-slot is 14:
+            buyItem(player, 100, cooked beef, "Pişmiş Biftek")
+        else if index of event-slot is 15:
+            buyItem(player, 1500, amethyst shard, "Kristal Parçası")
+
+# --- SATIN ALMA FONKSİYONU ---
+function buyItem(p: player, f: number, i: item type, n: text):
+    if {_p}'s balance >= {_f}:
+        remove {_f} from {_p}'s balance
+        give {_i} to {_p}
+        send "&5&lShield &8» &aBaşarıyla &6%{_n}% &asatın aldın!" to {_p}
+    else:
+        send "&5&lShield &8» &cYetersiz bakiye! Gereken: &6%{_f}%$" to {_p}
